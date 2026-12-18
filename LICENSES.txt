@@ -1,0 +1,53 @@
+KEYLAB REAPER MIXER
+License and acknowledgments
+
+Project files and documentation
+--------------------------------
+Copyright (c) 2026 KeyLab REAPER Mixer contributors
+
+The original integration code, setup scripts and documentation in this
+package are made available under the MIT License below.
+
+Third-party references
+----------------------
+Bitwig controller extensions were consulted for KeyLab mk3 display and
+protocol behavior. The Bitwig project is MIT licensed. For any material
+adapted from those extensions, the original notice is retained here.
+
+Copyright (c) 2019 Bitwig GmbH
+https://github.com/bitwig/bitwig-extensions/blob/main/LICENSE
+
+Community KeyLab mk3 SysEx and CC documentation by saxofonbrian was
+consulted as a protocol reference. Its source files and example scripts
+are not distributed in this package.
+https://github.com/saxofonbrian/keylab-mk3-sysex
+
+Arturia's manuals and DAW integration materials were consulted for
+KeyLab operation. This package does not distribute Arturia firmware,
+integration scripts, manuals or artwork.
+https://www.arturia.com/products/hybrid-synths/keylab-mk3/resources
+
+REAPER by Cockos and Windows, Windows PowerShell and WinMM by Microsoft
+are used under their respective terms. Their software is not included
+in this ZIP. Product names identify compatible hardware and software.
+This is an independent community integration.
+
+MIT License
+-----------
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
