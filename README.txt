@@ -1,5 +1,5 @@
-KEYLAB MK3 MIXER FOR REAPER ON WINDOWS
-===================================
+KEYLAB MK3 MIXER FOR REAPER ON WINDOWS 1.1.0
+=============================================
 
 This folder is the complete package. Keep all of its files together. No
 administrator access, SWS, ReaPack, or virtual MIDI ports are needed.
@@ -43,6 +43,62 @@ Touch a control to see its current REAPER value without changing it.
 Moving it updates the graphic. The selected track stays selected and
 its usual display returns after the temporary readout clears.
 
+DAW pad shortcuts
+-----------------
+Use the physical pad bank buttons to select Pad Bank DAW while the
+mixer is connected. For velocity-sensitive drums, select A, B, C or D
+and use the KeyLab MIDI input. From DAW, press the pad Bank - button
+once for D. The Bank buttons by the screen page the current mode.
+
+The same shortcuts work in Mixer, FX Mode and Sends. Read each row
+left to right, starting at the top left of the pad grid.
+
+   1 Marker       2 Loop In      3 Loop Out        4 Four bars / Clear
+   5 Capture MIDI 6 Count-In     7 Previous Take   8 Next Take
+   9 Mixer       10 Routing     11 MIDI Editor    12 Media Explorer
+
+1-3 act on press. Insert a marker or set the start and end of a loop.
+Tap 4 for four bars starting at the current measure. Hold it for 0.8
+seconds to clear the loop while still holding it. Release leaves it
+cleared. Use the physical Loop button to toggle Repeat separately.
+
+5-12 act on release. Hold for a brief preview, then release to run.
+5  Select and arm a MIDI input track, play without recording, then
+   press Capture MIDI to insert recent playing. Unavailable in Record.
+6  Toggle this project's count-in before recording. If the metronome
+   dialog is open, reopen it to see the new checkbox state. Update
+   REAPER 7 if the screen says Unavailable.
+7/8 Select an item with multiple takes and step backward or forward.
+9  Toggle the mixer.
+10 Select a track or Master and bring REAPER to the foreground.
+   Release the pad to open routing. If another app has focus, the
+   screen says Focus REAPER and the command is skipped. The pad light
+   is momentary. REAPER handles closing the routing window.
+11 Select a MIDI item to open its editor. Press again with the same
+   take selected to close the editor.
+12 Toggle Media Explorer.
+
+Pads glow dimly at rest and brighten on press. Count-In, Mixer, MIDI
+Editor and Media Explorer also show active states. A short message
+confirms the action or tells you what to select.
+
+Optional custom actions
+-----------------------
+Create KeyLab Pad Assignments.lua in the REAPER resource folder, next
+to reaper.ini. For example, to put the routing matrix on pad 12, save
+these lines and restart the mixer.
+
+   return {
+       [12] = { action = 40251, label = "Routing matrix" },
+   }
+
+Use a numeric Main action ID or a quoted named command ID from the Main
+Action List. A replacement takes over that pad's built-in behavior,
+including any special hold or focus check. Omitted pads keep their
+defaults. Invalid assignments fall back to the default layout and are
+logged in KeyLab Mixer.log. Remove the file and restart the mixer to
+restore all defaults. The installer and uninstaller leave it in place.
+
 FX, bypass and Learn
 --------------------
 Tap the top-left FX button to open or close the track's FX window.
@@ -64,7 +120,7 @@ closed. If a file is already there, keep a backup before replacing it.
 
 Requirements
 ------------
-Windows, REAPER 7, and a standard Arturia KeyLab mk3 in DAW mode with
+Windows, current REAPER 7, and a standard Arturia KeyLab mk3 in DAW mode with
 DAW Protocol set to Reaper. The 49-key model was hardware-tested.
 The installer accepts standard 61- and 88-key ports, but those models
 were not hardware-tested. KeyLab Essential mk3 uses a different protocol.
@@ -97,7 +153,7 @@ Install
    KeyLab ports. Leave the KeyLab on OPEN A DAW and close REAPER.
 2. If you received a downloaded ZIP, open its Windows Properties and
    choose Unblock if shown, then extract it. Open PowerShell in the
-   extracted folder.
+   extracted folder that contains Install.ps1.
 3. Run:
 
    powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\Install.ps1"

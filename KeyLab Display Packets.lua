@@ -37,6 +37,15 @@ function packets.momentaryLight(control, pressed)
         .. string.char(packets.momentaryLightIds[control], rgb, rgb, rgb, 0, 0xF7)
 end
 
+function packets.padLight(pad, color, brightness)
+    assert(pad >= 1 and pad <= 12)
+    local function scale(component)
+        return (color:byte(component) * brightness + 63) // 127
+    end
+    return header .. "\x00\x02\x03" .. string.char(0x52 + pad - 1,
+        scale(1), scale(2), scale(3), 0, 0xF7)
+end
+
 local function displayText(text, limit)
     text = (text or ""):gsub("[\194-\244][\128-\191]+", "?")
     return text:gsub("[^ -~]", "?"):sub(1, limit)

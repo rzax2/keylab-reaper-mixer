@@ -4,6 +4,7 @@ $portNames = @('KeyLab 49 mk3 DAW', 'KeyLab 61 mk3 DAW', 'KeyLab 88 mk3 DAW')
 $payload = @(
     'KeyLab Mixer.lua'
     'KeyLab Display Packets.lua'
+    'KeyLab Pad Actions.lua'
     'KeyLab Strip Controls.lua'
     'KeyLab Mixer Modes.lua'
     'KeyLab FX Maps.lua'

@@ -4,6 +4,7 @@ param(
     [ValidatePattern('\A[0-9A-Fa-f]{32}\z')][string]$SessionId,
     [Parameter(Mandatory, ParameterSetName = 'Run')]
     [ValidateSet('KeyLab 49 mk3 DAW','KeyLab 61 mk3 DAW','KeyLab 88 mk3 DAW')][string]$MidiPort,
+    [Parameter(ParameterSetName = 'Run')][ValidatePattern('\A[0-9A-Fa-f]{1,16}\z')][string]$ReaperWindow,
     [Parameter(Mandatory, ParameterSetName = 'Verify')][switch]$Verify
 )
 
@@ -24,7 +25,7 @@ public static class KeyLabMidiSession
     private const string Connect = "F0 00 20 6B 7F 42 00 02 05 01 F7";
     private const string Disconnect = "F0 00 20 6B 7F 42 00 02 05 00 F7";
     private static readonly Regex DisplayPacket = new Regex(
-        @"\AF0 00 20 6B 7F 42 (?:00 02 04 (?:(?:0A|1[CD])(?: [0-7][0-9A-F]){1,45}|0D(?: [0-7][0-9A-F]){1,68}|0[1-8](?: [0-7][0-9A-F]){1,30})|04 02 03 (?:06 00 (?:0D|7F) 00|05 (?:0D|7F) 00 00|08 (?:0D 0A|7F 48) 00|0[479A-F] (?:0D 0D 0D|7F 7F 7F)) 00) F7\z");
+        @"\AF0 00 20 6B 7F 42 (?:00 02 04 (?:(?:0A|1[CD])(?: [0-7][0-9A-F]){1,45}|0D(?: [0-7][0-9A-F]){1,68}|0[1-8](?: [0-7][0-9A-F]){1,30})|00 02 03 5[2-9A-D](?: [0-7][0-9A-F]){3} 00|04 02 03 (?:06 00 (?:0D|7F) 00|05 (?:0D|7F) 00 00|08 (?:0D 0A|7F 48) 00|0[479A-F] (?:0D 0D 0D|7F 7F 7F)) 00) F7\z");
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct OutputCaps
@@ -195,6 +196,23 @@ public static class KeyLabMidiSession
         };
     }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+    public static IntPtr ReaperWindow { get; set; }
+
+    private static bool IsRoutingReleaseInForeground(uint midi)
+    {
+        // Physical pad 10 is DAW note 9 on channel 10. Only tag its release.
+        uint status = midi & 0xFF;
+        if (((midi >> 8) & 0xFF) != 9) return false;
+        if (status != 0x89 && !(status == 0x99 && ((midi >> 16) & 0xFF) == 0)) return false;
+        uint host, foreground;
+        return ReaperWindow != IntPtr.Zero &&
+            GetWindowThreadProcessId(ReaperWindow, out host) != 0 &&
+            GetWindowThreadProcessId(GetForegroundWindow(), out foreground) != 0 &&
+            host == foreground;
+    }
+
     private static void FollowNative(IntPtr output, string name, string followFile)
     {
         var messages = new ConcurrentQueue<uint>();
@@ -219,7 +237,8 @@ public static class KeyLabMidiSession
                 }, () => {
                     uint midi;
                     while (messages.TryDequeue(out midi))
-                        events.WriteLine("{0:X2} {1:X2} {2:X2}", midi & 0xFF, (midi >> 8) & 0xFF, (midi >> 16) & 0xFF);
+                        events.WriteLine("{0:X2} {1:X2} {2:X2}{3}", midi & 0xFF, (midi >> 8) & 0xFF,
+                            (midi >> 16) & 0xFF, IsRoutingReleaseInForeground(midi) ? " F" : "");
                     events.Flush();
                 });
             }
@@ -269,6 +288,9 @@ public static class KeyLabMidiSession
 if ($Verify) { 'KeyLab MIDI helper compiled.'; return }
 $queue = Join-Path $env:TEMP "keylab-$SessionId.midiqueue"
 try {
+    if ($ReaperWindow) {
+        [KeyLabMidiSession]::ReaperWindow = [IntPtr]::new([Convert]::ToInt64($ReaperWindow, 16))
+    }
     [KeyLabMidiSession]::Run($MidiPort, $queue)
 } catch {
     $message = $_.Exception.GetBaseException().Message -replace '[\r\n]+', ' '

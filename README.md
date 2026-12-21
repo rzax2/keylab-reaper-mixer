@@ -1,6 +1,6 @@
 # KeyLab mk3 REAPER Mixer
 
-A Windows integration for the standard Arturia KeyLab mk3. Use the keyboard’s screen, faders, encoders, and contextual buttons to control REAPER.
+A Windows integration for the standard Arturia KeyLab mk3. Control REAPER from the keyboard’s screen, faders, encoders, buttons and 12 DAW pads.
 
 ## Download
 
@@ -8,7 +8,7 @@ Download **KeyLab-REAPER-Mixer-Windows.zip** from the [latest release](https://g
 
 ## Requirements
 
-- Windows and REAPER 7.
+- Windows and an up-to-date copy of REAPER 7. The recording count-in shortcut needs a recent REAPER 7 build.
 - Standard Arturia KeyLab mk3 with **DAW Protocol** set to **Reaper**. The 49-key model was hardware-tested. The installer also recognizes standard 61- and 88-key DAW ports. KeyLab Essential mk3 uses a different protocol.
 - No third-party REAPER extensions or virtual MIDI ports are needed.
 
@@ -21,6 +21,23 @@ Download **KeyLab-REAPER-Mixer-Windows.zip** from the [latest release](https://g
 | Sends | Send levels | Send pan |
 
 Fader 9 controls Master volume and knob 9 controls the last-touched FX parameter in every mode. Tap **FX** to open or close the FX window. Hold **FX** to toggle bypass or hold **FX Mode** to learn assignments.
+
+## DAW pads in v1.1.0
+
+Use the physical pad bank buttons to select **Pad Bank DAW**. These shortcuts work in all three modes. For velocity-sensitive drums, use **A–D** on the KeyLab MIDI input. From DAW, press the pad bank minus button once for D.
+
+| Left | | | Right |
+| --- | --- | --- | --- |
+| **1** Marker | **2** Loop In | **3** Loop Out | **4** Four bars / Clear |
+| **5** Capture MIDI | **6** Count-In | **7** Previous Take | **8** Next Take |
+| **9** Mixer | **10** Routing | **11** MIDI Editor | **12** Media Explorer |
+
+- Press pads 1–3 to mark the timeline. Tap **4** for four bars from the current measure, or hold for **0.8 seconds** to clear the loop. The physical Loop button toggles Repeat.
+- Pads 5–12 run on release. Select and arm a MIDI track before playing to use **Capture MIDI**. **Count-In** toggles the lead-in before recording. Select a multi-take item for **7–8**.
+- With REAPER in front, **10** opens routing for the selected track or Master. Its light is momentary. If another app has focus, the screen shows **Focus REAPER** and skips the command.
+- Select a MIDI item and use **11** to open its editor. Press again on the same take to close it.
+
+The pads brighten on press and the screen briefly shows the result. See page 5 of the [manual](KeyLab%20Mixer%20Manual.pdf) for the illustrated pad guide and [README.txt](README.txt) for optional custom Main actions.
 
 ## Setup
 

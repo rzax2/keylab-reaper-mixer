@@ -65,9 +65,11 @@ reaper.atexit(function()
     if trace then trace:close() end
 end)
 
+local mainWindow = tostring(reaper.GetMainHwnd()):match("(%x+)$")
+local windowArgument = mainWindow and (" -ReaperWindow " .. mainWindow) or ""
 if not reaper.ExecProcess('powershell.exe -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned'
     .. ' -WindowStyle Hidden -File "' .. folder .. 'KeyLab MIDI.ps1" -SessionId '
-    .. sessionId .. ' -MidiPort "' .. midiPort .. '"', -2) then
+    .. sessionId .. ' -MidiPort "' .. midiPort .. '"' .. windowArgument, -2) then
     os.remove(queuePath)
     log("Could not start the Windows MIDI connection.")
     return
@@ -93,9 +95,9 @@ local function recentInput()
     local data = partialLine .. bytes
     partialLine = data:match("([^\n]*)$") or ""
     for line in data:gmatch("([^\n]*)\n") do
-        local status, first, second = line:match("^(%x%x) (%x%x) (%x%x)$")
+        local status, first, second, focus = line:match("^(%x%x) (%x%x) (%x%x) ?(F?)$")
         if status then
-            messages[#messages + 1] = string.char(tonumber(status, 16), tonumber(first, 16), tonumber(second, 16))
+            messages[#messages + 1] = string.char(tonumber(status, 16), tonumber(first, 16), tonumber(second, 16)) .. focus
         end
     end
     return messages
@@ -299,6 +301,36 @@ end
 
 local readout = dofile(folder .. "KeyLab Strip Controls.lua")(handlers, stripTarget, mixerValues, packets, nil, modes)
 
+local createPads = dofile(folder .. "KeyLab Pad Actions.lua")
+local padNotice, noticeUntil
+local function notifyPad(number, label, detail, color)
+    padNotice = packets.mixerTrack(label, detail, color)
+    noticeUntil = reaper.time_precise() + 1.1
+end
+
+-- Keep optional assignments outside the installer-managed directory.
+local function loadAssignments()
+    local path = profile .. "/KeyLab Pad Assignments.lua"
+    if not reaper.file_exists(path) then return {} end
+    local overrides = assert(loadfile(path, "t", {}))()
+    assert(type(overrides) == "table", "Expected a table of pad assignments")
+    for _, override in pairs(overrides) do
+        assert(type(override) == "table" and (override.label == nil or type(override.label) == "string"),
+            "Invalid pad assignment or label")
+    end
+    return overrides
+end
+local function projectPads()
+    padNotice, noticeUntil = nil, nil
+    local ok, actions = pcall(function()
+        return createPads(project, packets, notifyPad, loadAssignments())
+    end)
+    if ok then return actions end
+    log("Using default pads. Check KeyLab Pad Assignments.lua. " .. tostring(actions))
+    return createPads(project, packets, notifyPad, {})
+end
+local padActions = projectPads()
+
 local function trackColor(track)
     local native = reaper.GetTrackColor(track)
     if native == 0 then return nil end
@@ -324,6 +356,7 @@ local function update()
     if activeProject ~= project then
         project, master = activeProject, reaper.GetMasterTrack(activeProject)
         modes.setProject(activeProject)
+        padActions = projectPads()
         previousTrack, previousName, previousMixer = nil, nil, nil
         buttonFeedback, lastTransportLights = {}, {}
     end
@@ -376,6 +409,7 @@ local function update()
 
     for _, message in ipairs(messages) do
         local status, control, value = message:byte(1, 3)
+        padActions.input(status, control, value, now, message:sub(4) == "F")
         local handle = handlers[control]
         if status == 0xB0 and packets.momentaryLightIds[control] and (value == 0x7F or value == 0) then
             local pressed = value == 0x7F
@@ -387,6 +421,10 @@ local function update()
         if status == 0xB0 and handle then handle(value) end
     end
     modes.tick()
+    if now >= connectedAt + 0.45 and not padActions.tick(now, send) then
+        log("Could not update DAW pad lights.")
+        return
+    end
     local popup, deferBase = readout(now)
     if popup and not send(popup) then return end
     local playState = reaper.GetPlayStateEx(project)
@@ -424,6 +462,7 @@ local function update()
             local volume, balance = mixerValues(track)
             mixer = packets.mixerTrack(name, details or ("Vol " .. volume .. "   Pan " .. balance), trackColor(track))
         end
+        if padNotice and now < noticeUntil then mixer = padNotice end
         if not deferBase and mixer ~= previousMixer then
             if not send(mixer) then
                 log("DAW output disappeared. Ending test.")
