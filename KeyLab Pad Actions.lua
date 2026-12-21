@@ -5,7 +5,7 @@ return function(project, packets, notify, assignments)
     local green, yellow, orange = "\x05\x7F\x22", "\x7F\x58\x00", "\x7F\x24\x00"
     local red, violet, blue, cyan = "\x7F\x04\x06", "\x53\x0E\x7F", "\x05\x25\x7F", "\x00\x7F\x74"
     local pads = {
-        {label="Marker", color=green, action=40157},
+        {label="Marker", color=green},
         {label="Loop In", color=yellow, action=40222},
         {label="Loop Out", color=yellow, action=40223},
         {label="4 Bars", color=yellow, holdSeconds=0.8},
@@ -42,7 +42,62 @@ return function(project, packets, notify, assignments)
         return index
     end
 
-    pads[1].result = function() return "Bar " .. (measure() + 1) end
+    -- Find the first entry at the cursor, then skip any co-located regions.
+    -- Never delete by proximity or by the displayed marker number.
+    local function markerAt(time)
+        local n = r.CountProjectMarkers(project)
+        local lo, hi = 0, n
+        while lo < hi do
+            local mid = (lo + hi) // 2
+            local _, _, pos = r.EnumProjectMarkers3(project, mid)
+            if pos < time then lo = mid + 1 else hi = mid end
+        end
+        local index, number
+        for i = lo, n - 1 do
+            local found, region, pos, _, _, id = r.EnumProjectMarkers3(project, i)
+            if found == 0 or pos ~= time then break end
+            if not region then
+                if index then return index, number, "Multiple markers" end
+                if r.GetRegionOrMarker then
+                    local marker = r.GetRegionOrMarker(project, i, "")
+                    if not marker or r.GetRegionOrMarkerInfo_Value(project, marker, "B_VISIBLE") == 0 then
+                        return i, id, "Hidden marker"
+                    end
+                end
+                index, number = i, id
+            end
+        end
+        return index, number
+    end
+    local markerPad = pads[1]
+    markerPad.idleColor = function()
+        if r.GetPlayStateEx(project) ~= 0 then return green end
+        local index, _, blocked = markerAt(r.GetCursorPositionEx(project))
+        return index and not blocked and red or green
+    end
+    markerPad.perform = function()
+        local stopped = r.GetPlayStateEx(project) == 0
+        local time = position()
+        local index, id, blocked = markerAt(time)
+        markerPad.color = green
+        if blocked then return blocked end
+        if index and not stopped then return "Already here #" .. id end
+        local label, ok
+        r.Undo_BeginBlock2(project)
+        if index then
+            markerPad.color = red
+            label = "Marker Removed"
+            ok = r.DeleteProjectMarkerByIndex(project, index)
+        else
+            label = "Marker Added"
+            id = r.AddProjectMarker2(project, false, time, 0, "", -1, 0)
+            ok = id >= 0
+        end
+        r.Undo_EndBlock2(project, "KeyLab: " .. label, -1)
+        if not ok then return "No change" end
+        r.UpdateTimeline()
+        return "Marker #" .. id, label
+    end
     pads[2].result, pads[3].result = loopLabel, loopLabel
     pads[4].hold = function()
         run(40634)
@@ -170,9 +225,9 @@ return function(project, packets, notify, assignments)
         end
     end
     local function execute(number, pad, focused)
-        local result
+        local result, title
         if pad.perform then
-            result = pad.perform(focused)
+            result, title = pad.perform(focused)
         else
             run(pad.action)
             local state = isActive(pad)
@@ -180,7 +235,7 @@ return function(project, packets, notify, assignments)
             elseif state ~= nil then result = state and "On" or "Off"
             else result = "Pad " .. number end
         end
-        notify(number, pad.label, result, pad.color)
+        notify(number, title or pad.label, result, pad.color)
     end
 
     local api = {}
@@ -218,9 +273,11 @@ return function(project, packets, notify, assignments)
             local level = 13
             if pad.down or now < (pad.flash or 0) then level = 127
             elseif isActive(pad) then level = 55 end
-            if level ~= pad.level then
-                if not send(packets.padLight(number, pad.color, level)) then return false end
-                pad.level = level
+            -- Keep the action's original color during the press and flash.
+            local color = level ~= 127 and pad.idleColor and pad.idleColor() or pad.color
+            if level ~= pad.level or color ~= pad.lastColor then
+                if not send(packets.padLight(number, color, level)) then return false end
+                pad.level, pad.lastColor = level, color
             end
         end
         return true

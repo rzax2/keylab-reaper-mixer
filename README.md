@@ -22,7 +22,7 @@ Download **KeyLab-REAPER-Mixer-Windows.zip** from the [latest release](https://g
 
 Fader 9 controls Master volume and knob 9 controls the last-touched FX parameter in every mode. Tap **FX** to open or close the FX window. Hold **FX** to toggle bypass or hold **FX Mode** to learn assignments.
 
-## DAW pads in v1.1.0
+## DAW pads
 
 Use the physical pad bank buttons to select **Pad Bank DAW**. These shortcuts work in all three modes. For velocity-sensitive drums, use **A–D** on the KeyLab MIDI input. From DAW, press the pad bank minus button once for D.
 
@@ -32,7 +32,9 @@ Use the physical pad bank buttons to select **Pad Bank DAW**. These shortcuts wo
 | **5** Capture MIDI | **6** Count-In | **7** Previous Take | **8** Next Take |
 | **9** Mixer | **10** Routing | **11** MIDI Editor | **12** Media Explorer |
 
-- Press pads 1–3 to mark the timeline. Tap **4** for four bars from the current measure, or hold for **0.8 seconds** to clear the loop. The physical Loop button toggles Repeat.
+**New in v1.1.1 — Pad 1 adds and removes markers.** Green means you can add a marker at an empty position. With playback stopped, use Rewind or Fast Forward to land exactly on a marker. Pad 1 turns red. Press it to remove the marker, or use Undo to restore it. The screen confirms the action and marker number. Playback, recording and pause are insert-only. Regions and nearby markers stay intact.
+
+- Press **2** and **3** to set loop start and end. Tap **4** for four bars from the current measure, or hold for **0.8 seconds** to clear the loop. The physical Loop button toggles Repeat.
 - Pads 5–12 run on release. Select and arm a MIDI track before playing to use **Capture MIDI**. **Count-In** toggles the lead-in before recording. Select a multi-take item for **7–8**.
 - With REAPER in front, **10** opens routing for the selected track or Master. Its light is momentary. If another app has focus, the screen shows **Focus REAPER** and skips the command.
 - Select a MIDI item and use **11** to open its editor. Press again on the same take to close it.

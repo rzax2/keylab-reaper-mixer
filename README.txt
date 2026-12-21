@@ -1,4 +1,4 @@
-KEYLAB MK3 MIXER FOR REAPER ON WINDOWS 1.1.0
+KEYLAB MK3 MIXER FOR REAPER ON WINDOWS 1.1.1
 =============================================
 
 This folder is the complete package. Keep all of its files together. No
@@ -57,7 +57,18 @@ left to right, starting at the top left of the pad grid.
    5 Capture MIDI 6 Count-In     7 Previous Take   8 Next Take
    9 Mixer       10 Routing     11 MIDI Editor    12 Media Explorer
 
-1-3 act on press. Insert a marker or set the start and end of a loop.
+Pad 1 adds or removes a project marker as soon as you press it.
+   Green - press to add a marker at an empty position.
+   Red   - the stopped edit cursor is exactly on a marker. Press to
+           remove it. Use Undo to restore its name and number.
+
+Use Rewind or Fast Forward to land exactly on a marker. The screen
+shows Marker Added or Marker Removed with the marker number. During
+playback, recording or pause, Pad 1 can only add markers. It leaves
+regions and nearby markers alone. If the screen shows Hidden marker
+or Multiple markers, resolve that position in REAPER.
+
+Press 2 to set the loop start and 3 to set the loop end.
 Tap 4 for four bars starting at the current measure. Hold it for 0.8
 seconds to clear the loop while still holding it. Release leaves it
 cleared. Use the physical Loop button to toggle Repeat separately.

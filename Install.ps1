@@ -58,7 +58,7 @@ try {
     }
     [IO.File]::WriteAllText((Join-Path $destination 'midi-port.txt'), $MidiPort + [Environment]::NewLine)
     $state = [ordered]@{
-        Version = 1; Release = '1.1.0'; Port = $MidiPort; Surface = $original; StartupHook = $hook;
+        Version = 1; Release = '1.1.1'; Port = $MidiPort; Surface = $original; StartupHook = $hook;
         StartupExisted = $startupExisted; Hashes = $hashes
     }
     [IO.File]::WriteAllText((Join-Path $destination 'setup-state.json'), ($state | ConvertTo-Json -Depth 5))
@@ -90,7 +90,7 @@ try {
     throw
 }
 
-Write-Output "Installed KeyLab Mixer 1.1.0 for $MidiPort in $destination."
+Write-Output "Installed KeyLab Mixer 1.1.1 for $MidiPort in $destination."
 Write-Output 'Use Pad Bank DAW for REAPER commands and banks A-D for musical notes.'
 if ($original) { Write-Output 'Saved and removed the dedicated KeyLab MCU entry. Uninstall restores it.' }
 if ($Manual) { Write-Output 'In REAPER, load Scripts/KeyLab Mixer/KeyLab Mixer.lua from the Action List.' }
